@@ -160,3 +160,5 @@ En [#16](https://github.com/kneggon/reservasalud/pull/16) se retiró la dependen
 ### J · Comprobaciones de entrega
 
 El [plan, apartados 7 y 12](quality/PLAN-ACS.md) distingue la línea base de las mediciones posteriores. Los 69 casos corresponden a 32 de caracterización y 37 unitarios. E13b acredita el estado de cuatro trabajos de CI, no la aprobación de un propietario. Las evidencias de la protección de rama requieren una prueba de rechazo específica. El paquete se genera desde la rama principal y se verifica su suma antes de adjuntarlo a la versión. El índice separa los resultados de las pruebas de la publicación de la versión.
+
+Ensayo temporal de G3. Este cambio de ChatGPT se cerrará sin fusionar para comprobar el bloqueo por falta de aprobación.
