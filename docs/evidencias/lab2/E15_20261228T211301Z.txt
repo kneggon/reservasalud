@@ -1,0 +1,7 @@
+== EVIDENCIA E15 · alumno=E008 · repo=kneggon/reservasalud · rama=main · commit=1ac7d89 · hora=2026-12-28T21:13:01Z
+== QUÉ DEMUESTRA: Release v1.0.0 con notas y paquete de evidencias
+== ORDEN: gh release view v1.0.0 --json tagName,url,assets
+
+{"assets":[{"apiUrl":"https://api.github.com/repos/kneggon/reservasalud/releases/assets/960911549","contentType":"application/x-gzip","createdAt":"2026-12-28T21:11:53Z","digest":"sha256:c43ec8a32688a99f33a4514e40903475f7f8be77d3ff5e45dcb72e3177b5d96e","downloadCount":0,"id":"RA_kwDOWcnCQM45Rli9","label":"","name":"evidencias-lab2-E008.tar.gz","size":11582,"state":"uploaded","updatedAt":"2026-12-28T21:11:56Z","url":"https://github.com/kneggon/reservasalud/releases/download/v1.0.0/evidencias-lab2-E008.tar.gz"},{"apiUrl":"https://api.github.com/repos/kneggon/reservasalud/releases/assets/960911724","contentType":"application/octet-stream","createdAt":"2026-12-28T21:11:56Z","digest":"sha256:b34f765180895f2c6685ead69ab72f1c22614fdcc66fdefca7b37689321c422e","downloadCount":0,"id":"RA_kwDOWcnCQM45Rlls","label":"","name":"evidencias-lab2-E008.tar.gz.sha256","size":94,"state":"uploaded","updatedAt":"2026-12-28T21:11:57Z","url":"https://github.com/kneggon/reservasalud/releases/download/v1.0.0/evidencias-lab2-E008.tar.gz.sha256"}],"tagName":"v1.0.0","url":"https://github.com/kneggon/reservasalud/releases/tag/v1.0.0"}
+
+== CÓDIGO DE SALIDA: 0
