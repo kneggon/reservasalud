@@ -1,0 +1,137 @@
+# Quality gates G1 y G2 del plan de ACS de ReservaSalud (§7).
+# Se ejecutan en cada Pull Request hacia main y en cada push a main.
+# Todas las acciones están fijadas por SHA (inmutable); el comentario indica la versión.
+name: Calidad
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Mínimo privilegio: por defecto, solo lectura del repositorio.
+permissions:
+  contents: read
+
+# Si llega un push nuevo al mismo PR, se cancela la ejecución anterior.
+concurrency:
+  group: calidad-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    name: G1 · Build, estilo, arquitectura y pruebas
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17.12-alpine
+        env:
+          POSTGRES_USER: reservasalud
+          POSTGRES_PASSWORD: reservasalud
+          POSTGRES_DB: reservasalud
+        ports: ["15432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U reservasalud"
+          --health-interval 2s --health-timeout 3s --health-retries 20
+      mailpit:
+        image: axllent/mailpit:v1.34.0
+        ports: ["11025:1025", "18025:8025"]
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Preparar Python 3.12
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependencias y el proyecto
+        run: |
+          pip install -r requirements.txt -r requirements-dev.txt
+          pip install --no-deps -e .
+
+      - name: Estilo (Ruff)
+        run: |
+          ruff check --output-format=github .
+          ruff format --check .
+
+      - name: Arquitectura (import-linter)
+        run: lint-imports
+
+      - name: Pruebas con cobertura
+        run: pytest --cov=src --cov-branch --cov-report=xml --cov-report=term
+
+      - name: Guardar el informe de cobertura para G2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cobertura
+          path: coverage.xml
+          if-no-files-found: error
+          retention-days: 90
+
+  sast:
+    name: G1 · SAST (Semgrep)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    container:
+      image: semgrep/semgrep:1.186.0
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Analizar con las reglas de Python y las propias del proyecto
+        run: semgrep scan --config p/python --config .semgrep/ --error --metrics=off src
+
+  sca:
+    name: G1 · SCA (Trivy)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Buscar vulnerabilidades altas y críticas en las dependencias
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.76.2
+          scan-type: fs
+          scan-ref: requirements.txt
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+  sonarqube:
+    name: G2 · SonarQube Cloud (Sonar way)
+    needs: pruebas
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Descargar el código con todo su historial
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Recuperar el informe de cobertura de G1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: cobertura
+
+      - name: Analizar y esperar el veredicto del quality gate
+        uses: SonarSource/sonarqube-scan-action@59202af334b4ba7b5db01b701b8e79f8b3bef0f4 # v8.5.0
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.qualitygate.wait=true
+            -Dsonar.qualitygate.timeout=300
