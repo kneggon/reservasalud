@@ -1,11 +1,11 @@
 # Plan de ACS · ReservaSalud · v0.1
 
-**Propuesta técnica redactada por ChatGPT (Codex).** Uso de IA declarado conforme a D7. Pendiente de revisión humana. Los resultados de la rama del [PR #16](https://github.com/kneggon/reservasalud/pull/16) se distinguen de los de la versión publicada.
+**Propuesta técnica redactada por ChatGPT (Codex).** Uso de IA declarado conforme a D7. Pendiente de revisión humana. Las mediciones de cierre corresponden al código de producción de la candidata 1.0.0.
 
 | Versión | Fecha | Autor | Cambios |
 |---|---|---|---|
 | 0.0 | — | Equipo docente | Plantilla inicial |
-| 0.1 | 28/12/2026 | ChatGPT (Codex) | Requisitos, controles, mediciones y riesgos de citas-api |
+| 0.1 | 28/12/2026 | ChatGPT (Codex) | Requisitos, controles, riesgos y medición de cierre de citas-api |
 
 ## 1. Propósito, alcance y contexto
 
@@ -57,15 +57,19 @@ Las 37 unitarias comprueban reglas y efectos con dobles. Los 32 casos de caracte
 
 | Control y estado | Criterio | Umbral | Acción | Responsable | Evidencia |
 |---|---|---|---|---|---|
-| G0 · En implantación | Formato, secretos y arquitectura | 0 fallos de hooks | Bloquear commit local | Autor | E12a y E12b, copia efímera |
-| G1 · En implantación | Build, Ruff, contratos, pytest, SAST y SCA | 3 trabajos correctos, 0 hallazgos bloqueantes | Bloquear fusión | Autor | E13a, E13b y E14a |
-| G2 · En implantación | Código nuevo en SonarQube Cloud | Resultado «Passed» de Sonar way | Bloquear fusión | Autor | E13b, control G2 |
-| G3 · En implantación | Revisión de propietario sobre la última subida | ≥ 1 aprobación válida, 0 conversaciones abiertas y 4 controles verdes con rama al día | Bloquear fusión | Revisor | Regla de main. E14b y E14c pendientes |
+| G0 · Implantado en entorno de ensayo | Formato, secretos y arquitectura | 0 fallos de hooks | Bloquear commit local | Autor | E12a y E12b, copia efímera |
+| G1 · Implantado en CI | Build, Ruff, contratos, pytest, SAST y SCA | 3 trabajos correctos, 0 hallazgos bloqueantes | Bloquear fusión | Autor | E13a, E13b y E14a |
+| G2 · Implantado en CI | Código nuevo en SonarQube Cloud | Resultado «Passed» de Sonar way | Bloquear fusión | Autor | E13b, control G2 |
+| G3 · Parcial | Revisión de propietario sobre la última subida | ≥ 1 aprobación válida, 0 conversaciones abiertas y 4 controles verdes con rama al día | Bloquear fusión | Revisor | CODEOWNERS en main. El bloqueo por falta de aprobación no se ha acreditado con E14b y E14c |
 | G4 · Planificado, Lab 4 | Procedencia de imagen | 100 % de imágenes firmadas y verificadas con inventario de componentes | Bloquear despliegue | Autor | Registro de firma e inventario |
 | G5 · Planificado, Lab 3 | Calidad de las pruebas de reglas | 0 mutantes críticos supervivientes sin justificar | Avisar y abrir incidencia | Revisor | Informe de mutación |
 | G6 · Planificado, Lab 5 | Disponibilidad de reserva | RC-5 y presupuesto mensual disponible | Detener promoción si se agota | Tech Lead | Panel y registro del despliegue gradual |
 
-Los límites de G0 a G2 conservan resultados ya alcanzados en el PR. G3 exige una segunda persona por la concentración observada en §12. G4 evita desplegar artefactos de origen desconocido. G5 empieza como aviso hasta tener una línea base de mutación. G6 se calibrará con el tráfico del piloto.
+E12a y E12b corresponden a una copia con los hooks instalados. Las subidas desde la web de GitHub no ejecutan estos hooks locales. En la [ejecución de main](https://github.com/kneggon/reservasalud/actions/runs/52384808096) se completaron los tres controles G1 (Build, estilo, arquitectura y pruebas, SAST con Semgrep y SCA con Trivy) y G2 (SonarQube Cloud, Sonar way). E14a utiliza una expresión constante en un ensayo aislado.
+
+En el cierre, la regla de main exige un PR y permite integrarlo sin aprobación. Los PR [#16](https://github.com/kneggon/reservasalud/pull/16), [#21](https://github.com/kneggon/reservasalud/pull/21) y [#23](https://github.com/kneggon/reservasalud/pull/23) se integraron sin una revisión externa acreditada. El umbral de G3 de la tabla es el objetivo. La presencia de CODEOWNERS permite pedir la revisión, pero no garantiza el bloqueo.
+
+G3 exige una segunda persona por la concentración observada en §12. G4 evita desplegar artefactos de origen desconocido. G5 empieza como aviso hasta tener una línea base de mutación. G6 se calibrará con el tráfico del piloto.
 
 ## 8. Seguridad y cadena de suministro
 
@@ -87,24 +91,26 @@ Medir el efecto de interrumpir las notificaciones después de confirmar una rese
 
 ## 12. Métricas e informes
 
-La línea base procede de E4 y E5 sobre `78191d1` y de los 15 commits hasta `lab2-inicio`. La última columna queda reservada al cierre de J.1. Cada valor requiere una medición de la revisión candidata.
+La línea base procede de E4 y E5 sobre `78191d1` y de los 15 commits hasta `lab2-inicio`. La columna v1.0.0 recoge la [medición de cierre](https://github.com/kneggon/reservasalud/actions/runs/52384179819/attempts/2) sobre `5175044`, antes de actualizar la versión y la documentación. El alcance de Ruff es `src/`. Para Sonar se consultaron las mismas siete medidas de E4 en main.
 
 | Indicador | Base 0.9 | Medición intermedia | v1.0.0 |
 |---|---|---|---|
-| Líneas de código | 431 | — | |
-| Mantenibilidad | A | — | |
-| Deuda técnica | 36 min | — | |
-| Ratio de deuda | 0,3 % | — | |
-| Vulnerabilidades en Sonar | 7 | — | |
-| Puntos críticos de seguridad | 0 | — | |
-| Duplicación | 0,0 % | — | |
-| V(G) máxima | 13 en reservar | 6 en _validar_inicio, ensayo local | |
-| Archivo con más cambios | servicio_citas.py, 10 | Retirado en E9 | |
-| Concentración de conocimiento | 8 de 10 cambios de una persona | Dos propietarios propuestos | |
-| Mensajes convencionales | 4 de 15 | — | |
-| Casos de prueba | 1 de ejemplo | 32 de caracterización y 37 unitarios | |
+| Líneas de código | 431 | — | 379 |
+| Mantenibilidad | A | — | A |
+| Deuda técnica | 36 min | — | 0 min |
+| Ratio de deuda | 0,3 % | — | 0,0 % |
+| Vulnerabilidades en Sonar | 7 | — | 0 |
+| Puntos críticos de seguridad | 0 | — | 0 |
+| Duplicación | 0,0 % | — | 0,0 % |
+| V(G) máxima | 13 en reservar | 6 en _validar_inicio, ensayo local | 6 en `_validar_inicio` |
+| Archivo con más cambios | servicio_citas.py, 10 | Retirado en E9 | 12 cambios históricos en el antiguo servicio, ya retirado |
+| Concentración de conocimiento | 8 de 10 cambios de una persona | Dos propietarios propuestos | Dos propietarios declarados, transferencia sin verificar |
+| Mensajes convencionales | 4 de 15 | — | 17 de 17 desde `lab2-inicio`, sin merges |
+| Casos de prueba | 1 de ejemplo | 32 de caracterización y 37 unitarios | 69 (32 de caracterización y 37 unitarias) |
 
-El reparto 8/2 indica concentración. El escenario del piloto describe una única persona con dominio completo del servicio, lo que permite estimar un bus factor de 1. El historial por sí solo no mide esa capacidad. Para el cierre repetir Ruff con C901, medir Sonar sobre main y contrastar el recuento con pytest. Los hallazgos SCA y las vulnerabilidades de Sonar son indicadores distintos.
+El reparto 8/2 indica concentración. El escenario del piloto describe una única persona con dominio completo del servicio, lo que permite estimar un bus factor de 1. El historial por sí solo no mide esa capacidad. El máximo de complejidad bajó de 13 a 6 según Ruff C901. Los 12 cambios del archivo histórico incluyen los diez iniciales. La proporción de mensajes convencionales de cierre considera únicamente el trabajo posterior a la etiqueta de inicio.
+
+El [primer análisis del PR #16 ya integrado](https://github.com/kneggon/reservasalud/actions/runs/52383868052) detectó una contraseña de ejemplo en la API. El PR #23 eliminó el valor por defecto. Compose y las pruebas aportan `DATABASE_URL`. En arranques manuales hay que configurar esta variable. El análisis posterior registró cero vulnerabilidades en el alcance configurado. Los hallazgos SCA y las vulnerabilidades de Sonar son indicadores distintos.
 
 ## 13. Riesgos
 
