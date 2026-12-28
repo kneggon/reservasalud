@@ -1,0 +1,75 @@
+name: Evidencia de publicación de citas-api
+
+on:
+  push:
+    branches: [ci/registro-version]
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    if: github.repository == 'kneggon/reservasalud' && !github.event.deleted
+    name: Validar los dos adjuntos publicados
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Comprobar la rama y el script original del laboratorio
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = main
+          test "$(git rev-parse HEAD)" = "$(git rev-parse refs/remotes/origin/main)"
+          echo 'c8f3db6ffa2c8804d5c5d2380e0a82826c2965239e8dbf23c20184442c8d080a  scripts/evidencia.sh' | sha256sum --check
+          test -f docs/evidencias/estudiante.env
+          test "$(grep -vE '^(#|$)' docs/evidencias/estudiante.env)" = "$(printf 'ESTUDIANTE=E008\nLAB=2')"
+          mkdir "$RUNNER_TEMP/capturas"
+      - name: Contrastar la versión publicada y la suma antes de capturar E15
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: kneggon/reservasalud
+          NO_COLOR: "1"
+        run: |
+          import hashlib
+          import json
+          import os
+          import shutil
+          import subprocess
+          from pathlib import Path
+          origen = Path('docs/evidencias/lab2')
+          assert not any(origen.glob('E15_*.txt'))
+          paquete = 'evidencias-lab2-E008.tar.gz'
+          suma = paquete + '.sha256'
+          url = 'https://github.com/kneggon/reservasalud/releases/tag/v1.0.0'
+          destino = Path(os.environ["RUNNER_TEMP"])
+          assert subprocess.check_output(['git', 'rev-parse', 'HEAD']) == subprocess.check_output(['git', 'rev-parse', 'v1.0.0^{commit}'])
+          assert 'version = "1.0.0"' in Path('pyproject.toml').read_text(encoding="utf-8")
+          subprocess.run(['gh','release','download','v1.0.0','-p',paquete,'-p',suma,'-D',str(destino)],check=True)
+          huella = hashlib.sha256((destino/paquete).read_bytes()).hexdigest()
+          assert (destino/suma).read_text().split()==[huella,paquete]
+          subprocess.run(['bash','scripts/evidencia.sh','E15','Release v1.0.0 con notas y paquete de evidencias','gh','release','view','v1.0.0','--json','tagName,url,assets'],check=True,stdout=subprocess.DEVNULL)
+          archivo, = origen.glob("E15_*.txt")
+          texto=archivo.read_text(encoding='utf-8')
+          assert os.environ["GH_TOKEN"] not in texto
+          assert 'alumno=E008 · repo=kneggon/reservasalud · rama=main' in texto and texto.splitlines()[-1].endswith('SALIDA: 0')
+          datos=json.loads(texto.split('\n\n',1)[1].split('== CÓDIGO DE SALIDA:')[0].strip())
+          assert datos['url']==url and datos['tagName']=='v1.0.0'
+          assert {a['name'] for a in datos['assets']}=={paquete,suma}
+          shutil.copyfile(archivo,destino/'capturas'/archivo.name)
+          print("Versión publicada verificada",url,huella)
+      - name: Guardar exclusivamente los registros comprobados
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: lab2-${{ github.job }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/capturas/*.txt
+          if-no-files-found: error
+          overwrite: false
+          retention-days: 90
