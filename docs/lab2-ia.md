@@ -139,3 +139,28 @@ He leído la política de uso de IA de la asignatura.
 - **Propósito (para qué lo necesitaba):** Comprobar que se habían guardado las respuestas multilínea y que el contador y el verificador leían los mismos campos.
 - **Qué hace (con mis palabras; línea a línea si es corto):** La corrección permite que tanto el panel como el verificador reconozcan correctamente las explicaciones que ocupan varias líneas. De esta forma, el contador identifica las respuestas ya guardadas en docs/lab2-ia.md y no las muestra erróneamente como pendientes.
 - **Evidencia de ejecución:** Comparación de las diez explicaciones con el borrador guardado. Se reconocieron las diez y se validaron los seis archivos de la rama local de evidencias en Windows.
+
+## Registro técnico de la asistencia posterior · 28 de diciembre
+
+Este apartado lo ha escrito ChatGPT (Codex). Las 13 entradas anteriores se conservan sin cambios. Las explicaciones personales de los usos posteriores siguen pendientes de incorporación.
+
+### Intervención en el repositorio
+
+El titular delegó expresamente en ChatGPT (Codex) la ejecución de commits y fusiones en GitHub. Esto incluye la fusión de #8, los cambios de documentación a partir de #10, la prueba de parámetros y la corrección del historial, la refactorización, las unitarias, los contratos de arquitectura, la integración continua y la recopilación de evidencias. La identidad de la cuenta en el historial no implica que esas acciones las realizara manualmente el alumno.
+
+| Intervención de ChatGPT (Codex) | Finalidad y archivos | Comprobación |
+|---|---|---|
+| Seguimiento de A.7, B y C | Apoyo con el entorno, el registro de las reservas ficticias y el índice de evidencias | [PR #9](https://github.com/kneggon/reservasalud/pull/9) y [PR #10](https://github.com/kneggon/reservasalud/pull/10) |
+| Historial | Separación de parámetros y prueba defensiva en `tests/caracterizacion/test_parametros_historial.py` | [PR #12](https://github.com/kneggon/reservasalud/pull/12) y E6 |
+| Refactorización y pruebas | Código en `src/citas_api`, dobles en `tests/unit` y contratos en `pyproject.toml` | [E9, E10 y E11](https://github.com/kneggon/reservasalud/actions/runs/52370320994) |
+| Controles de calidad | Pre-commit, Semgrep, dependencias, CODEOWNERS, configuración de Sonar y flujo de calidad | [PR #16](https://github.com/kneggon/reservasalud/pull/16) y [controles](https://github.com/kneggon/reservasalud/actions/runs/52371861311) |
+| Captura automática | Flujos temporales de lectura para ejecutar los scripts del laboratorio en Ubuntu de GitHub Actions y descargar las salidas originales | [E12 y E13a](https://github.com/kneggon/reservasalud/actions/runs/52371406903), [E13b](https://github.com/kneggon/reservasalud/actions/runs/52373152410) y [E14a](https://github.com/kneggon/reservasalud/actions/runs/52372311907) |
+
+### Revisión asistida de la parte F
+
+- **Herramienta** · ChatGPT (Codex), en el chat.
+- **Instrucción de la guía** · Actúa como revisor senior de código Python. Revisa este archivo como si fuera un Pull Request. Para cada problema indica: línea, principio o regla que incumple, gravedad (alta, media, baja) y una propuesta concreta de cambio. Incluye diseño (SOLID), seguridad, pruebas y estilo.
+- **Resultado** · [Revisión original de la IA](evidencias/lab2/E8_revision-ia.md) sobre el servicio del commit `245e606`.
+- **Alcance** · Revisión estática. La clasificación crítica de las observaciones corresponde al alumno.
+
+El registro de las acciones técnicas y de la intervención de IA no acredita la autoría de las respuestas individuales. Las instrucciones privadas que incluyen mensajes de terceros se mantienen fuera del repositorio público.
