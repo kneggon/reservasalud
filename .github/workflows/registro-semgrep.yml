@@ -1,0 +1,100 @@
+name: Registro de la prueba de Semgrep
+
+on:
+  push:
+    branches: [ci/registro-semgrep]
+
+permissions:
+  contents: read
+
+jobs:
+  semgrep:
+    if: github.repository == 'kneggon/reservasalud' && !github.event.deleted
+    name: E14a de la ejecución original del PR 18
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      checks: read
+      pull-requests: read
+      statuses: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: test/control-semgrep
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Comprobar la rama y el script original del laboratorio
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = test/control-semgrep
+          test "$(git rev-parse HEAD)" = "$(git rev-parse refs/remotes/origin/test/control-semgrep)"
+          test "$(git rev-parse HEAD)" = "$(git rev-parse 'dd2fe03^{commit}')"
+          echo 'c8f3db6ffa2c8804d5c5d2380e0a82826c2965239e8dbf23c20184442c8d080a  scripts/evidencia.sh' | sha256sum --check
+          test -f docs/evidencias/estudiante.env
+          test "$(grep -vE '^(#|$)' docs/evidencias/estudiante.env)" = "$(printf 'ESTUDIANTE=E008\nLAB=2')"
+          mkdir "$RUNNER_TEMP/capturas"
+      - name: Verificar la ejecución y consultar los checks sin modificarlos
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: kneggon/reservasalud
+          NO_COLOR: "1"
+        run: |
+          import json
+          import os
+          import re
+          import shutil
+          import subprocess
+          from pathlib import Path
+
+          def consultar(ruta):
+              return json.loads(subprocess.check_output(["gh", "api", "repos/kneggon/reservasalud/" + ruta]))
+
+          def validar_pr():
+              pr = consultar("pulls/18")
+              assert pr["number"] == 18 and pr["state"] == "open" and pr["base"]["ref"] == "main"
+              assert pr["head"]["repo"]["full_name"] == "kneggon/reservasalud"
+              assert pr["head"]["ref"] == "test/control-semgrep" and pr["head"]["sha"] == sha
+
+          sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          corto = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], text=True).strip()
+          validar_pr()
+          ejecucion = consultar("actions/runs/52372088738")
+          assert ejecucion["id"] == 52372088738 and ejecucion["head_sha"] == sha
+          assert ejecucion["event"] == "pull_request" and ejecucion["head_branch"] == "test/control-semgrep"
+          assert ejecucion["path"] == ".github/workflows/calidad.yml"
+          assert ejecucion["status"] == "completed" and ejecucion["conclusion"] == "failure"
+          assert any(p["number"] == 18 for p in ejecucion["pull_requests"])
+          jobs = consultar("actions/runs/52372088738/jobs")["jobs"]
+          assert any(j["name"] == "G1 · SAST (Semgrep)" and j["conclusion"] == "failure" for j in jobs)
+          carpeta = Path("docs/evidencias/lab2")
+          assert not any(carpeta.glob("E14a_*.txt"))
+          subprocess.run(["bash", "scripts/evidencia.sh", "E14a",
+                          "G1: Semgrep bloquea una expresión fija construida con una cadena interpolada",
+                          "bash", "-c", "gh run view 52372088738 --log-failed | grep sql-construida-con-cadenas; gh pr checks 18"],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
+          validar_pr()
+          archivo, = carpeta.glob("E14a_*.txt")
+          texto = archivo.read_text(encoding="utf-8")
+          assert os.environ["GH_TOKEN"] not in texto
+          prefijo = (f"== EVIDENCIA E14a · alumno=E008 · repo=kneggon/reservasalud "
+                     f"· rama=test/control-semgrep · commit={corto} · hora=")
+          assert texto.startswith(prefijo)
+          assert re.fullmatch(r"== CÓDIGO DE SALIDA: [1-9][0-9]*", texto.splitlines()[-1])
+          assert "sql-construida-con-cadenas" in texto
+          assert re.search(r"G1 · SAST \(Semgrep\)\s+fail\b.*?/actions/runs/52372088738/", texto)
+          print("PR 18, ejecución 52372088738 y fallo de Semgrep comprobados.", texto.splitlines()[-1])
+          destino = Path(os.environ["RUNNER_TEMP"]) / "capturas" / archivo.name
+          with archivo.open("rb") as origen, destino.open("xb") as copia:
+              shutil.copyfileobj(origen, copia)
+      - name: Guardar exclusivamente los registros comprobados
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: lab2-${{ github.job }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/capturas/*.txt
+          if-no-files-found: error
+          overwrite: false
+          retention-days: 90
