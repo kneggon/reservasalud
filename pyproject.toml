@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "reservasalud"
-version = "0.9.0"
+version = "1.0.0"
 description = "ReservaSalud: reserva de citas médicas (caso conductor de Calidad de Software)"
 requires-python = ">=3.12"
 
