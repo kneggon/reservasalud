@@ -1,0 +1,18 @@
+rules:
+  - id: sql-construida-con-cadenas
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Pasa a sqlalchemy.text una consulta literal y enlaza los valores con
+      parámetros con nombre. Construir el SQL con cadenas puede permitir
+      una inyección SQL (CWE-89).
+    metadata:
+      cwe: "CWE-89: Improper Neutralization of Special Elements used in an SQL Command"
+      plan_acs: "§8 Seguridad · vulnerabilidad alta: corregir en 7 días"
+    # Se comprueban aparte las f-strings y las concatenaciones para no omitirlas al filtrar literales.
+    pattern-either:
+      - patterns:
+          - pattern: sqlalchemy.text($CONSULTA, ...)
+          - pattern-not: sqlalchemy.text("...", ...)
+      - pattern: sqlalchemy.text(f"...", ...)
+      - pattern: sqlalchemy.text($IZQ + $DER, ...)
