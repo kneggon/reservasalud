@@ -32,8 +32,6 @@ pydantic==2.14.4
     #   fastapi
 pydantic-core==2.50.5
     # via pydantic
-python-multipart==0.0.17
-    # via -r requirements.in
 sqlalchemy==2.1.9
     # via -r requirements.in
 starlette==1.10.0
