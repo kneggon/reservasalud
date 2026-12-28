@@ -1,0 +1,89 @@
+name: Ensayo de revisión de propietario
+
+on:
+  push:
+    branches: [ci/registro-g3]
+
+permissions:
+  contents: read
+
+jobs:
+  revision:
+    if: github.repository == 'kneggon/reservasalud' && !github.event.deleted
+    name: Rechazo de un cambio sin aprobación en main
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      checks: read
+      pull-requests: read
+      statuses: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: test/g3-sin-revision
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Comprobar la rama y el script original del laboratorio
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = test/g3-sin-revision
+          test "$(git rev-parse HEAD)" = "$(git rev-parse refs/remotes/origin/test/g3-sin-revision)"
+          test "$(git rev-parse HEAD)" = "$(git rev-parse 'b2c4276cefa7d8ddc08d170ef52552474f7e2e66^{commit}')"
+          echo 'c8f3db6ffa2c8804d5c5d2380e0a82826c2965239e8dbf23c20184442c8d080a  scripts/evidencia.sh' | sha256sum --check
+          test -f docs/evidencias/estudiante.env
+          test "$(grep -vE '^(#|$)' docs/evidencias/estudiante.env)" = "$(printf 'ESTUDIANTE=E008\nLAB=2')"
+          mkdir "$RUNNER_TEMP/capturas"
+      - name: Comprobar el bloqueo de main en el PR de prueba y registrar la respuesta de GitHub
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: kneggon/reservasalud
+          NO_COLOR: "1"
+          GH_PROMPT_DISABLED: "1"
+        run: |
+          import json
+          import os
+          import shutil
+          import subprocess
+          from pathlib import Path
+
+          def estado():
+              salida = subprocess.check_output(['gh','pr','view','26','--json','reviewDecision,mergeStateStatus,baseRefName,headRefName,headRefOid,state'])
+              info = json.loads(salida)
+              assert info['baseRefName']=='main' and info['headRefName']=='test/g3-sin-revision'
+              assert info['state']=='OPEN' and info['reviewDecision']=='REVIEW_REQUIRED' and info['mergeStateStatus']=='BLOCKED', info
+              assert info['headRefOid']==subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+              return info['headRefOid']
+
+          def capturar(ident,detalle,cmd):
+              carpeta=Path('docs/evidencias/lab2')
+              assert not list(carpeta.glob(ident+'_*.txt'))
+              proc=subprocess.run(['bash','scripts/evidencia.sh',ident,detalle,'gh','pr',*cmd],stdout=subprocess.DEVNULL)
+              archivo,=carpeta.glob(ident+'_*.txt')
+              texto=archivo.read_text(encoding='utf-8')
+              assert os.environ["GH_TOKEN"] not in texto
+              assert 'alumno=E008 · repo=kneggon/reservasalud · rama=test/g3-sin-revision' in texto
+              if ident=='E14b':
+                  assert proc.returncode==0 and texto.splitlines()[-1].endswith('SALIDA: 1')
+                  assert 'policy prohibits' in texto.lower(), texto[-450:]
+              else:
+                  assert proc.returncode==0 and texto.splitlines()[-1].endswith('SALIDA: 0')
+                  assert 'REVIEW_REQUIRED' in texto and 'BLOCKED' in texto
+              shutil.copyfile(archivo,Path(os.environ['RUNNER_TEMP'])/'capturas'/archivo.name)
+              print(ident, texto.splitlines()[-1])
+
+          sha=estado()
+          capturar('E14b','G3 en main. Rechazo de la fusión sin aprobación',['merge','26','--squash','--match-head-commit',sha])
+          assert estado()==sha
+          capturar('E14c','G3 en main. Estado de la revisión sin aprobar',['view','26','--json','reviewDecision,mergeStateStatus,baseRefName,headRefName,url'])
+      - name: Guardar exclusivamente los registros comprobados
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: lab2-${{ github.job }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/capturas/*.txt
+          if-no-files-found: error
+          overwrite: false
+          retention-days: 90
