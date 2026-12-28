@@ -1,0 +1,182 @@
+name: Mediciones temporales del Lab 2
+
+on:
+  push:
+    branches: [ci/mediciones-lab2]
+
+permissions:
+  contents: read
+
+jobs:
+  integracion:
+    if: github.repository == 'kneggon/reservasalud' && !github.event.deleted
+    name: ${{ matrix.id }} con PostgreSQL y Mailpit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {id: E6, rama: fix/inyeccion-historial}
+          - {id: E9, rama: refactor/puertos-adaptadores}
+          - {id: E10a, rama: test/unitarias-dobles}
+    services:
+      postgres:
+        image: postgres:17.12-alpine
+        env:
+          POSTGRES_USER: reservasalud
+          POSTGRES_PASSWORD: reservasalud
+          POSTGRES_DB: reservasalud
+        ports: ["15432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U reservasalud"
+          --health-interval 2s --health-timeout 3s --health-retries 20
+      mailpit:
+        image: axllent/mailpit:v1.34.0
+        ports: ["11025:1025", "18025:8025"]
+    steps: &captura
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ matrix.rama }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.12"
+      - name: Comprobar origen, identidad y alcance de las pruebas
+        shell: bash
+        env:
+          RAMA: ${{ matrix.rama }}
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = "$RAMA"
+          test "$(git rev-parse HEAD)" = "$(git rev-parse "refs/remotes/origin/$RAMA")"
+          git log -1 --format='%H %s'
+          grep -qx ESTUDIANTE=E008 docs/evidencias/estudiante.env
+          grep -qx LAB=2 docs/evidencias/estudiante.env
+          for file in tests/caracterizacion/test_*.py; do
+            case "${file##*/}" in
+              test_cancelar_historial.py|test_ejemplo_reservar.py|test_horario.py|test_reservar.py|test_parametros_historial.py) ;;
+              *) echo "Suite distinta de la revisada. Revisar antes de medir."; exit 1 ;;
+            esac
+          done
+          python -m pip install -r requirements.txt -r requirements-dev.txt
+          python -m pip install --no-deps -e .
+      - name: Medir en una copia efímera y comprobar la salida literal
+        shell: python
+        env:
+          MEDICION: ${{ matrix.id }}
+          NO_COLOR: "1"
+        run: |
+          import ast
+          import os
+          import re
+          import shutil
+          import subprocess
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          def salida(*args):
+              return subprocess.check_output(args, text=True).strip()
+
+          carpeta = Path("docs/evidencias/lab2")
+          destino = Path(os.environ["RUNNER_TEMP"]) / "lab2"
+          destino.mkdir()
+          sha = salida("git", "rev-parse", "--short", "HEAD")
+          rama = salida("git", "branch", "--show-current")
+          caso = os.environ["MEDICION"]
+          modelo = Path("src/citas_api/dominio/modelos.py")
+
+          def medir(codigo, titulo, *orden, esperado=0):
+              patron = f"{codigo}_*.txt"
+              if any(carpeta.glob(patron)):
+                  raise RuntimeError(f"Hay una captura previa de {codigo}. Se conserva intacta.")
+              subprocess.run(["bash", "scripts/evidencia.sh", codigo, titulo, *orden], check=True)
+              archivo, = carpeta.glob(patron)
+              texto = archivo.read_text(encoding="utf-8")
+              prefijo = (f"== EVIDENCIA {codigo} · alumno=E008 · repo=kneggon/reservasalud "
+                         f"· rama={rama} · commit={sha} · hora=")
+              if not texto.startswith(prefijo) or texto.splitlines()[-1] != f"== CÓDIGO DE SALIDA: {esperado}":
+                  raise RuntimeError(f"Cabecera o resultado inesperado en {codigo}")
+              return archivo, texto
+
+          def guardar(archivo):
+              with archivo.open("rb") as origen, (destino / archivo.name).open("xb") as copia:
+                  shutil.copyfileobj(origen, copia)
+
+          if caso == "E6":
+              archivo, texto = medir(caso, "Suite de caracterización completa en verde",
+                                     "pytest", "-m", "caracterizacion", "-v")
+              assert re.search(r"\b32 passed\b", texto)
+              guardar(archivo)
+          elif caso == "E9":
+              # Se muestra el padre real del primer paso incluso tras un squash en main.
+              primero = salida("git", "log", "-1", "--diff-filter=A", "--format=%H", "--", str(modelo))
+              assert re.fullmatch(r"[a-f0-9]{40}", primero)
+              base = salida("git", "rev-parse", primero + "^")
+              assert not Path("src/citas_api/servicio_citas.py").exists()
+              subprocess.run(["git", "cat-file", "-e", base + ":src/citas_api/servicio_citas.py"], check=True)
+              archivo, texto = medir(caso, "Refactorización por pasos y caracterización en verde sin el servicio heredado",
+                                     "bash", "-c", f"git log --oneline {base}..HEAD; "
+                                     "ls src/citas_api/servicio_citas.py 2>&1; pytest -m caracterizacion -q")
+              assert "No such file or directory" in texto and re.search(r"\b32 passed\b", texto)
+              guardar(archivo)
+          elif caso == "E10a":
+              archivo, texto = medir(caso, "Medición: cinco ejecuciones de cada suite", "bash", "scripts/medir_suites.sh")
+              for suite, cantidades in (("car", {32}), ("uni", {37})):
+                  series = []
+                  for i in range(1, 6):
+                      xml = ET.parse(f"/tmp/{suite}{i}.xml")
+                      pruebas = list(xml.iter("testcase"))
+                      assert len(pruebas) in cantidades
+                      assert all(not list(xml.iter(n)) for n in ("failure", "error", "skipped"))
+                      series.append(len(pruebas))
+                  assert len(set(series)) == 1 and f"{suite} {series[0]} pruebas" in texto
+              guardar(archivo)
+          elif caso == "E10b":
+              assert salida("docker", "ps", "-q") == ""
+              archivo, texto = medir(caso, "Pruebas unitarias en verde con Docker parado",
+                                     "bash", "-c", 'docker ps --format "{{.Names}}"; pytest -m "not caracterizacion" -v')
+              assert "37 passed" in texto
+              guardar(archivo)
+          elif caso == "E11":
+              subprocess.run(["git", "diff", "--exit-code", "--", str(modelo)], check=True)
+              original = modelo.read_text(encoding="utf-8")
+              modulo = ast.parse(original)
+              assert ast.get_docstring(modulo)
+              lineas = original.splitlines(keepends=True)
+              lineas.insert(modulo.body[0].end_lineno, "import smtplib\nfrom sqlalchemy import text\n")
+              try:
+                  modelo.write_text("".join(lineas), encoding="utf-8")
+                  rojo, texto = medir("E11a", "Prueba de fuego: dos contratos rotos", "lint-imports", esperado=1)
+                  assert "1 kept, 2 broken" in texto
+              finally:
+                  subprocess.run(["git", "restore", "--", str(modelo)], check=True)
+              assert modelo.read_text(encoding="utf-8") == original
+              verde, texto = medir("E11b", "Tres contratos de arquitectura cumplidos", "lint-imports")
+              assert "3 kept, 0 broken" in texto
+              guardar(rojo)
+              guardar(verde)
+          else:
+              raise ValueError(caso)
+      - name: Guardar solo las nuevas capturas sin editar
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: lab2-${{ matrix.id }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/lab2/*.txt
+          if-no-files-found: error
+          overwrite: false
+          retention-days: 90
+
+  sin_servicios:
+    if: github.repository == 'kneggon/reservasalud' && !github.event.deleted
+    name: ${{ matrix.id }} sin servicios
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {id: E10b, rama: test/unitarias-dobles}
+          - {id: E11, rama: build/import-linter}
+    steps: *captura
