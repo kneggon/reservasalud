@@ -1,0 +1,15 @@
+== EVIDENCIA E9 · alumno=E008 · repo=kneggon/reservasalud · rama=refactor/puertos-adaptadores · commit=77141ec · hora=2026-12-28T19:37:55Z
+== QUÉ DEMUESTRA: Refactorización por pasos y caracterización en verde sin el servicio heredado
+== ORDEN: bash -c git log --oneline 57065650f868a8ec10414fffcdef64df41ea767f..HEAD; ls src/citas_api/servicio_citas.py 2>&1; pytest -m caracterizacion -q
+
+77141ec refactor: retirar el servicio heredado tras migrar la API
+d9e5570 refactor: conectar Uvicorn con la composición de producción
+cce02aa refactor: construir la API a partir de dependencias inyectadas
+c6dd1fc refactor: aislar la persistencia, las notificaciones y el reloj
+4dcf2d3 refactor: extraer los casos de uso de la gestión de citas
+6c6d6b1 refactor: separar el dominio y los puertos de la agenda
+ls: cannot access 'src/citas_api/servicio_citas.py': No such file or directory
+................................                                         [100%]
+32 passed in 5.81s
+
+== CÓDIGO DE SALIDA: 0
