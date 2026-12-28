@@ -267,8 +267,8 @@ Las respuestas individuales, el plan, las ADR y la revisión estructural adicion
 - **Prompt:** Haz todo ya con la penalización. No quiero intervenir mas.
 
   Es una orden. Acaba la práctica y damela lista para entregar
-- **Código o documento recibido:** `docs/quality/PLAN-ACS.md`, `docs/adr/0001…0003`, `docs/revision-estructural.md`, `docs/lab2-bitacora.md`, este registro y las verificaciones técnicas de cierre.
+- **Código o documento recibido:** `docs/quality/PLAN-ACS.md`, `docs/adr/0001…0003`, `docs/revision-estructural.md`, `docs/lab2-bitacora.md`, este registro, la configuración de PostgreSQL en `src/citas_api/api/app.py`, la versión en `pyproject.toml`, las notas de versión y los flujos auxiliares de verificación.
 - **Dónde se usó:** Partes C a J.
 - **Propósito:** Reunir los artefactos disponibles, hacer explícitas las limitaciones y preparar la entrega.
-- **Qué hace (explicación de ChatGPT, D7):** ChatGPT redactó el plan, las tres ADR, la revisión, las interpretaciones de la bitácora y las explicaciones adicionales del registro. Son textos de IA sujetos a D7. Las pruebas sobre el contrato de parámetros usan una conexión simulada. La intervención directa en Git corresponde a D2.
-- **Evidencia:** [PR #20](https://github.com/kneggon/reservasalud/pull/20), [PR #21](https://github.com/kneggon/reservasalud/pull/21) y [variante de E7](https://github.com/kneggon/reservasalud/actions/runs/52382009344).
+- **Qué hace (explicación de ChatGPT, D7):** ChatGPT redactó el plan, las tres ADR, la revisión, las interpretaciones de la bitácora y las explicaciones adicionales del registro. Son textos de IA sujetos a D7. Las pruebas sobre el contrato de parámetros usan una conexión simulada. Al fallar el análisis de main, ChatGPT retiró la contraseña de ejemplo del código de la API. Compose y las pruebas proporcionan la variable de conexión. Fuera de esos entornos hay que definir `DATABASE_URL`. La intervención directa en Git corresponde a D2.
+- **Evidencia:** [PR #20](https://github.com/kneggon/reservasalud/pull/20), [PR #21](https://github.com/kneggon/reservasalud/pull/21) y [variante de E7](https://github.com/kneggon/reservasalud/actions/runs/52382009344). [Corrección #23](https://github.com/kneggon/reservasalud/pull/23) y [medición posterior](https://github.com/kneggon/reservasalud/actions/runs/52384179819/attempts/2).
