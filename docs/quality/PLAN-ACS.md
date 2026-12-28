@@ -60,14 +60,18 @@ Las 37 unitarias comprueban reglas y efectos con dobles. Los 32 casos de caracte
 | G0 · Implantado en entorno de ensayo | Formato, secretos y arquitectura | 0 fallos de hooks | Bloquear commit local | Autor | E12a y E12b, copia efímera |
 | G1 · Implantado en CI | Build, Ruff, contratos, pytest, SAST y SCA | 3 trabajos correctos, 0 hallazgos bloqueantes | Bloquear fusión | Autor | E13a, E13b y E14a |
 | G2 · Implantado en CI | Código nuevo en SonarQube Cloud | Resultado «Passed» de Sonar way | Bloquear fusión | Autor | E13b, control G2 |
-| G3 · Parcial | Revisión de propietario sobre la última subida | ≥ 1 aprobación válida, 0 conversaciones abiertas y 4 controles verdes con rama al día | Bloquear fusión | Revisor | CODEOWNERS en main. El bloqueo por falta de aprobación no se ha acreditado con E14b y E14c |
+| G3 · Implantado tras v1.0.0 | Revisión de propietario sobre la última subida | ≥ 1 aprobación válida, 0 conversaciones abiertas y 4 controles verdes con rama al día | Bloquear fusión | Revisor | [E14b](../evidencias/lab2/E14b_20261228T212642Z.txt) y [E14c](../evidencias/lab2/E14c_20261228T212643Z.txt) en el [PR #26](https://github.com/kneggon/reservasalud/pull/26) |
 | G4 · Planificado, Lab 4 | Procedencia de imagen | 100 % de imágenes firmadas y verificadas con inventario de componentes | Bloquear despliegue | Autor | Registro de firma e inventario |
 | G5 · Planificado, Lab 3 | Calidad de las pruebas de reglas | 0 mutantes críticos supervivientes sin justificar | Avisar y abrir incidencia | Revisor | Informe de mutación |
 | G6 · Planificado, Lab 5 | Disponibilidad de reserva | RC-5 y presupuesto mensual disponible | Detener promoción si se agota | Tech Lead | Panel y registro del despliegue gradual |
 
 E12a y E12b corresponden a una copia con los hooks instalados. Las subidas desde la web de GitHub no ejecutan estos hooks locales. En la [ejecución de main](https://github.com/kneggon/reservasalud/actions/runs/52384808096) se completaron los tres controles G1 (Build, estilo, arquitectura y pruebas, SAST con Semgrep y SCA con Trivy) y G2 (SonarQube Cloud, Sonar way). E14a utiliza una expresión constante en un ensayo aislado.
 
-En el cierre, la regla de main exige un PR y permite integrarlo sin aprobación. Los PR [#16](https://github.com/kneggon/reservasalud/pull/16), [#21](https://github.com/kneggon/reservasalud/pull/21) y [#23](https://github.com/kneggon/reservasalud/pull/23) se integraron sin una revisión externa acreditada. El umbral de G3 de la tabla es el objetivo. La presencia de CODEOWNERS permite pedir la revisión, pero no garantiza el bloqueo.
+El 28/12/2026, al publicar v1.0.0, main exigía PR y permitía integrar sin aprobación. Los PR [#16](https://github.com/kneggon/reservasalud/pull/16), [#21](https://github.com/kneggon/reservasalud/pull/21), [#23](https://github.com/kneggon/reservasalud/pull/23), [#24](https://github.com/kneggon/reservasalud/pull/24) y [#25](https://github.com/kneggon/reservasalud/pull/25) se integraron sin revisión externa acreditada.
+
+Después de registrar E15 se activó G3 en main. La regla exige una aprobación de CODEOWNERS, descarta las aprobaciones antiguas tras nuevos cambios y requiere que otra persona apruebe la última subida. Las conversaciones deben estar resueltas y la rama, actualizada. Los tres controles G1 y el de G2 son obligatorios.
+
+En el ensayo del [PR #26](https://github.com/kneggon/reservasalud/pull/26), los [cuatro controles](https://github.com/kneggon/reservasalud/actions/runs/52388765492) pasaron. GitHub rechazó la fusión por política de la rama base, con código 1. La [consulta de estado](https://github.com/kneggon/reservasalud/actions/runs/52389024488) devolvió `BLOCKED` y `REVIEW_REQUIRED`. Se cerró el PR sin fusionar y se retiró la rama. El ensayo acredita la regla vigente desde ese momento.
 
 G3 exige una segunda persona por la concentración observada en §12. G4 evita desplegar artefactos de origen desconocido. G5 empieza como aviso hasta tener una línea base de mutación. G6 se calibrará con el tráfico del piloto.
 

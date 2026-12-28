@@ -1,0 +1,7 @@
+== EVIDENCIA E14c · alumno=E008 · repo=kneggon/reservasalud · rama=test/g3-sin-revision · commit=b2c4276 · hora=2026-12-28T21:26:43Z
+== QUÉ DEMUESTRA: G3 en main. Estado de la revisión sin aprobar
+== ORDEN: gh pr view 26 --json reviewDecision,mergeStateStatus,baseRefName,headRefName,url
+
+{"baseRefName":"main","headRefName":"test/g3-sin-revision","mergeStateStatus":"BLOCKED","reviewDecision":"REVIEW_REQUIRED","url":"https://github.com/kneggon/reservasalud/pull/26"}
+
+== CÓDIGO DE SALIDA: 0

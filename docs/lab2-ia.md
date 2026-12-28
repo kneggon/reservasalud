@@ -272,3 +272,13 @@ Las respuestas individuales, el plan, las ADR y la revisión estructural adicion
 - **Propósito:** Reunir los artefactos disponibles, hacer explícitas las limitaciones y preparar la entrega.
 - **Qué hace (explicación de ChatGPT, D7):** ChatGPT redactó el plan, las tres ADR, la revisión, las interpretaciones de la bitácora y las explicaciones adicionales del registro. Son textos de IA sujetos a D7. Las pruebas sobre el contrato de parámetros usan una conexión simulada. Al fallar el análisis de main, ChatGPT retiró la contraseña de ejemplo del código de la API. Compose y las pruebas proporcionan la variable de conexión. Fuera de esos entornos hay que definir `DATABASE_URL`. La intervención directa en Git corresponde a D2.
 - **Evidencia:** [PR #20](https://github.com/kneggon/reservasalud/pull/20), [PR #21](https://github.com/kneggon/reservasalud/pull/21) y [variante de E7](https://github.com/kneggon/reservasalud/actions/runs/52382009344). [Corrección #23](https://github.com/kneggon/reservasalud/pull/23) y [medición posterior](https://github.com/kneggon/reservasalud/actions/runs/52384179819/attempts/2).
+
+## Entrada 23
+
+- **Herramienta:** ChatGPT (Codex)
+- **Prompt:** Termina lo que falta para entregar la práctica
+- **Código o documento recibido:** Flujo auxiliar `registro-g3.yml`, prueba temporal en la bitácora, índice de evidencias, plan de ACS, bitácora, declaración y notas de versión.
+- **Dónde se usó:** I.5, I.6 y documentación de cierre posterior a J.2.
+- **Propósito:** Implantar G3 y comprobar que la revisión de propietario bloquea una fusión sin aprobación.
+- **Qué hace (explicación de ChatGPT, D7):** ChatGPT configuró la regla, preparó el PR de ensayo y ejecutó el script del laboratorio con permisos de lectura para conservar el rechazo y el estado reales. Se verificó el motivo del rechazo y se cerró el PR sin fusionar. La redacción y los commits de esta ampliación son de ChatGPT. Se declaran D2 y D7.
+- **Evidencia:** [PR #26](https://github.com/kneggon/reservasalud/pull/26), [ejecución](https://github.com/kneggon/reservasalud/actions/runs/52389024488), [E14b](evidencias/lab2/E14b_20261228T212642Z.txt) y [E14c](evidencias/lab2/E14c_20261228T212643Z.txt).

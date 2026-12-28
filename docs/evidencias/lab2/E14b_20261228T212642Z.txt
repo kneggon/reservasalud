@@ -1,0 +1,9 @@
+== EVIDENCIA E14b · alumno=E008 · repo=kneggon/reservasalud · rama=test/g3-sin-revision · commit=b2c4276 · hora=2026-12-28T21:26:42Z
+== QUÉ DEMUESTRA: G3 en main. Rechazo de la fusión sin aprobación
+== ORDEN: gh pr merge 26 --squash --match-head-commit b2c4276cefa7d8ddc08d170ef52552474f7e2e66
+
+X Pull request kneggon/reservasalud#26 is not mergeable: the base branch policy prohibits the merge.
+To have the pull request merged after all the requirements have been met, add the `--auto` flag.
+To use administrator privileges to immediately merge the pull request, add the `--admin` flag.
+
+== CÓDIGO DE SALIDA: 1
