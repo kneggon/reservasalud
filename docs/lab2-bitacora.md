@@ -73,7 +73,7 @@ E4 informa de siete vulnerabilidades agregadas y cero puntos críticos. No aport
 
 ## Sesión 2 (Partes D a F)
 
-**Registros técnicos** · [Caracterización revisada por Alonso](https://github.com/kneggon/reservasalud/pull/8#pullrequestreview-6530997698) y [corrección del historial](https://github.com/kneggon/reservasalud/pull/12). La ejecución [E6](evidencias/lab2/E6_20261228T193754Z.txt) contiene 32 pruebas superadas, incluidas las 31 iniciales y la prueba de enlace de parámetros. Esta última usa una conexión simulada.
+**Registros técnicos** · [Caracterización revisada por Alfonso](https://github.com/kneggon/reservasalud/pull/8#pullrequestreview-6530997698) y [corrección del historial](https://github.com/kneggon/reservasalud/pull/12). La ejecución [E6](evidencias/lab2/E6_20261228T193754Z.txt) contiene 32 pruebas superadas, incluidas las 31 iniciales y la prueba de enlace de parámetros. Esta última usa una conexión simulada.
 
 [E8](evidencias/lab2/E8_revision-ia.md) corresponde al informe de la herramienta sobre la versión inicial. La revisión estructural y su auditoría personal son independientes de dicho informe.
 
@@ -159,4 +159,10 @@ En [#16](https://github.com/kneggon/reservasalud/pull/16) se retiró la dependen
 
 ### J · Comprobaciones de entrega
 
-El [plan, apartados 7 y 12](quality/PLAN-ACS.md) distingue la línea base de las mediciones posteriores. Los 69 casos corresponden a 32 de caracterización y 37 unitarios. E13b acredita el estado de cuatro trabajos de CI, no la aprobación de un propietario. Las evidencias de la protección de rama requieren una prueba de rechazo específica. El paquete se genera desde la rama principal y se verifica su suma antes de adjuntarlo a la versión. El índice separa los resultados de las pruebas de la publicación de la versión.
+El [plan, apartados 7 y 12](quality/PLAN-ACS.md) distingue la línea base de las mediciones posteriores. Los 69 casos corresponden a 32 de caracterización y 37 unitarios. E13b acredita el estado de cuatro trabajos de CI, no la aprobación de un propietario. El ensayo posterior de G3 consta en E14b y E14c. El paquete se genera desde la rama principal y se verifica su suma antes de adjuntarlo a la versión. El índice separa los resultados de las pruebas de la publicación de la versión.
+
+### Comprobación de G3 posterior a la publicación · 28/12/2026
+
+El [PR #26](https://github.com/kneggon/reservasalud/pull/26) añadía una anotación temporal. Con [los cuatro trabajos en verde](https://github.com/kneggon/reservasalud/actions/runs/52388765492), la revisión de propietario seguía pendiente. [E14b](evidencias/lab2/E14b_20261228T212642Z.txt) recoge el rechazo por la política de main. [E14c](evidencias/lab2/E14c_20261228T212643Z.txt) confirma que el PR estaba bloqueado y requería revisión. El ensayo se cerró sin fusionarse y se eliminó la rama.
+
+La [versión 1.0.0](https://github.com/kneggon/reservasalud/releases/tag/v1.0.0) conserva su paquete original. E15 documenta su publicación. E14b y E14c se capturaron más tarde, por lo que constan como complemento en el [índice](evidencias/lab2/INDICE.md). Esta comprobación no acredita revisiones anteriores.
