@@ -1,0 +1,10 @@
+== EVIDENCIA E13b · alumno=E008 · repo=kneggon/reservasalud · rama=ci/gates-g0-g2 · commit=84a4c33 · hora=2026-12-28T19:54:06Z
+== QUÉ DEMUESTRA: G1 y G2 en verde: cuatro checks superados
+== ORDEN: gh pr checks 16
+
+G1 · Build, estilo, arquitectura y pruebas	pass	35s	https://github.com/kneggon/reservasalud/actions/runs/52371861311/job/161993478273	
+G1 · SAST (Semgrep)	pass	22s	https://github.com/kneggon/reservasalud/actions/runs/52371861311/job/161993535722	
+G1 · SCA (Trivy)	pass	10s	https://github.com/kneggon/reservasalud/actions/runs/52371861311/job/161993477747	
+G2 · SonarQube Cloud (Sonar way)	pass	49s	https://github.com/kneggon/reservasalud/actions/runs/52371861311/job/161993475925	
+
+== CÓDIGO DE SALIDA: 0

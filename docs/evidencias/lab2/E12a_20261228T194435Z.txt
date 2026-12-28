@@ -1,0 +1,37 @@
+== EVIDENCIA E12a · alumno=E008 · repo=kneggon/reservasalud · rama=ci/gates-g0-g2 · commit=e36f596 · hora=2026-12-28T19:44:35Z
+== QUÉ DEMUESTRA: G0: Gitleaks bloquea un secreto
+== ORDEN: git commit -m test: prueba de fuego de G0
+
+trim trailing whitespace.................................................Passed
+fix end of files.........................................................Passed
+check yaml...........................................(no files to check)Skipped
+check toml...........................................(no files to check)Skipped
+check for merge conflicts................................................Passed
+check for added large files..............................................Passed
+Contratos de arquitectura (import-linter)................................Passed
+ruff check...............................................................Passed
+ruff format..............................................................Passed
+Detect hardcoded secrets.................................................Failed
+- hook id: gitleaks
+- exit code: 1
+
+○
+    │╲
+    │ ○
+    ○ ░
+    ░    gitleaks
+
+Finding:     SMS_API_TOKEN = "[1;3;mREDACTED[0m
+Secret:      [1;3;mREDACTED[0m
+RuleID:      github-pat
+Entropy:     4.803056
+File:        src/citas_api/token_prueba.py
+Line:        1
+Fingerprint: src/citas_api/token_prueba.py:github-pat:1
+
+7:44PM INF 0 commits scanned.
+7:44PM INF scanned ~59 bytes (59 bytes) in 24.2ms
+7:44PM WRN leaks found: 1
+
+
+== CÓDIGO DE SALIDA: 1

@@ -1,0 +1,68 @@
+== EVIDENCIA E12b · alumno=E008 · repo=kneggon/reservasalud · rama=ci/gates-g0-g2 · commit=e36f596 · hora=2026-12-28T19:44:35Z
+== QUÉ DEMUESTRA: G0: import-linter bloquea un import prohibido
+== ORDEN: git commit -am test: import prohibido
+
+trim trailing whitespace.................................................Passed
+fix end of files.........................................................Passed
+check yaml...........................................(no files to check)Skipped
+check toml...........................................(no files to check)Skipped
+check for merge conflicts................................................Passed
+check for added large files..............................................Passed
+Contratos de arquitectura (import-linter)................................Failed
+- hook id: import-linter
+- exit code: 1
+
+╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+ ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+ ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+  └──▶║║                    ▲ 
+      ╚╝────────────────────┘
+
+
+---------
+Contracts
+---------
+
+Analyzed 24 files, 34 dependencies.
+-----------------------------------
+
+Capas: api > adaptadores > aplicacion > dominio KEPT
+El dominio no conoce frameworks ni infraestructura BROKEN
+Los casos de uso solo hablan con puertos, no con tecnología BROKEN
+
+Contracts: 1 kept, 2 broken.
+
+
+----------------
+Broken contracts
+----------------
+
+El dominio no conoce frameworks ni infraestructura
+--------------------------------------------------
+
+citas_api.dominio is not allowed to import sqlalchemy:
+
+-   citas_api.dominio.modelos -> sqlalchemy (l.2)
+
+
+Los casos de uso solo hablan con puertos, no con tecnología
+-----------------------------------------------------------
+
+citas_api.aplicacion is not allowed to import sqlalchemy:
+
+-   citas_api.aplicacion.citas -> citas_api.dominio.modelos (l.5)
+    citas_api.dominio.modelos -> sqlalchemy (l.2)
+
+ruff check...............................................................Failed
+- hook id: ruff-check
+- files were modified by this hook
+
+Found 1 error (1 fixed, 0 remaining).
+
+ruff format..............................................................Passed
+Detect hardcoded secrets.................................................Passed
+
+== CÓDIGO DE SALIDA: 1
