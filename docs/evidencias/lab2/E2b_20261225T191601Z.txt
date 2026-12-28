@@ -1,0 +1,6 @@
+== EVIDENCIA E2b · alumno=E008 · repo=kneggon/reservasalud · rama=main · commit=46d5d6c · hora=2026-12-25T19:16:01Z
+== QUÉ DEMUESTRA: Ruleset activo en el repositorio
+== ORDEN: gh api repos/kneggon/reservasalud/rulesets
+
+[{"id":30175153,"name":"main protegida","target":"branch","source_type":"Repository","source":"kneggon/reservasalud","enforcement":"active","node_id":"RRS_lACqUmVwb3NpdG9yec5ZycJAzgHMb7E","_links":{"self":{"href":"https://api.github.com/repos/kneggon/reservasalud/rulesets/30175153"},"html":{"href":"https://github.com/kneggon/reservasalud/rules/30175153"}},"created_at":"2026-12-22T01:44:54.745+00:00","updated_at":"2026-12-22T01:44:54.769+00:00"}]
+== CÓDIGO DE SALIDA: 0
