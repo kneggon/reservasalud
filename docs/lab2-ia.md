@@ -142,7 +142,7 @@ He leído la política de uso de IA de la asignatura.
 
 ## Registro técnico de la asistencia posterior · 28 de diciembre
 
-Este apartado lo ha escrito ChatGPT (Codex). Las 13 entradas anteriores se conservan sin cambios. Las explicaciones personales de los usos posteriores siguen pendientes de incorporación.
+Este apartado lo ha escrito ChatGPT (Codex). Las 13 entradas anteriores se conservan sin cambios. Las explicaciones de los usos posteriores que se incluyen a continuación son de la propia herramienta. No se declaran como trabajo personal.
 
 ### Intervención en el repositorio
 
@@ -163,4 +163,112 @@ El titular delegó expresamente en ChatGPT (Codex) la ejecución de commits y fu
 - **Resultado** · [Revisión original de la IA](evidencias/lab2/E8_revision-ia.md) sobre el servicio del commit `245e606`.
 - **Alcance** · Revisión estática. La clasificación crítica de las observaciones corresponde al alumno.
 
-El registro de las acciones técnicas y de la intervención de IA no acredita la autoría de las respuestas individuales. Las instrucciones privadas que incluyen mensajes de terceros se mantienen fuera del repositorio público.
+Las respuestas individuales, el plan, las ADR y la revisión estructural adicional se han elaborado con IA y están sujetos a D7. La entrada 15 omite una comunicación privada de un tercero. El resto de la declaración distingue los resultados de la herramienta de la autoría personal.
+
+## Entrada 14
+
+- **Herramienta:** ChatGPT (Codex)
+- **Prompt (literal, copiado tal cual):** Te autorizo a aprobarlo en github.
+
+  Y por otro lado, que ha pasado con ese comentario que me has dejado a medias
+- **Código recibido:** no aplica
+- **Dónde lo usé:** Seguimiento del PR #25 del repositorio del compañero.
+- **Propósito:** Comprobar el cambio de E15 y registrar la aprobación autorizada. Se distingue de los comentarios de F.4.
+- **Qué hace (explicación de ChatGPT, D7):** Comprueba que el cambio de la versión del compañero se limita a la evidencia publicada y registra la intervención de la herramienta en su aprobación. No equivale a una revisión personal adicional de F.4.
+- **Evidencia de ejecución:** [Revisión del PR #25](https://github.com/asuarez68/reservasalud/pull/25#pullrequestreview-6523435343).
+
+## Entrada 15
+
+- **Herramienta:** ChatGPT (Codex)
+- **Prompt (parcial, sin la comunicación de un tercero):** Listo ya he completado los tres campos y he preparado a.7.
+
+  Que queda?
+
+  [Se omite el mensaje privado de un tercero. La transcripción de este turno es parcial.]
+
+  Si queda algún commit por mi parte quiero que me los dejes preparados en github solo para darles al botón.
+
+  Cuando esté todo ya me dices que falta y si no prepraramos los enlaces para pasárselos al profesor
+
+  Continuación del mismo uso, dos mensajes literales
+
+  > Carga todo
+
+  > A donde lo tengo que arrastrar?
+- **Código recibido:** no aplica
+- **Dónde lo usé:** A.7, carpeta privada de carga y rama `docs/ia-y-evidencias`.
+- **Propósito:** Revisar el estado de la práctica y preparar los seis archivos para su carga personal en GitHub. Las cifras del mensaje citado pertenecen al compañero.
+- **Qué hace (explicación de ChatGPT, D7):** Organiza el índice, los archivos de A.7 y la identificación del estudiante respetando las rutas de GitHub. La respuesta deja los archivos listos para su carga.
+- **Evidencia de ejecución:** [Commit cfe9bb3](https://github.com/kneggon/reservasalud/commit/cfe9bb3838458319858fe93138169f09ead24670).
+
+## Entrada 16
+
+- **Herramienta:** ChatGPT (Codex)
+- **Prompt (literal, copiado tal cual):** Listo, ya he arrastrado la carpeta y le he dado a Propose changes. Comprueba que esté todo bien y continúa tú de forma autónoma con lo que queda de la práctica.
+- **Código recibido:** Auxiliares locales `cierre-e008/ubuntu_lab.py`, `sesion_uno.py`, `prueba_dermatologia.py`, `panel.py` y pruebas del panel. Borrador de descripción del PR #9.
+- **Dónde lo usé:** Comprobaciones de A.7 y preparación de B y C.
+- **Propósito:** Contrastar los cambios de GitHub, comprobar la línea base e impedir que una reanudación duplique una reserva.
+- **Qué hace (explicación de ChatGPT, D7):** Los auxiliares comprueban la disponibilidad del entorno y las reservas de prueba ya creadas antes de repetir una operación. La consulta del buzón identifica el resultado de cada intento.
+- **Evidencia de ejecución:** [PR #9](https://github.com/kneggon/reservasalud/pull/9). En el ensayo privado inicial pasaron 97 pruebas del panel y los auxiliares.
+
+## Entrada 17
+
+- **Herramienta:** ChatGPT (Codex)
+- **Prompt (literal, copiado tal cual):** Listo revisa. Quiero ya que trabajes hasta el final de la práctica.
+- **Código recibido:** Auxiliares privados `cierre-e008/sesion_uno.py`, `test_recuperar_entorno.py`, `panel.py` y `validacion-27/parches/preparar_revision.py`.
+- **Dónde lo usé:** Arranque de B, comprobación del PR #8 y ensayos técnicos de G a J.
+- **Propósito:** Reanudar la instalación de Python en el entorno virtual y comprobar por pasos la compatibilidad de los cambios preparados.
+- **Qué hace (explicación de ChatGPT, D7):** El panel comprueba el estado de Ubuntu y del entorno virtual. Los lotes separan las modificaciones del dominio, casos de uso, adaptadores, API y pruebas para facilitar su revisión.
+- **Evidencia de ejecución:** [Integración de A.7](https://github.com/kneggon/reservasalud/commit/78191d13ee3a98e0c10c3b1a31271eadd33bce72). En copias privadas con SQLite y correo simulado pasaron los 31 casos comunes en cada paso G.2–G.6 y esos mismos 31 junto a 37 unitarias en la versión refactorizada.
+
+## Entrada 18
+
+- **Herramienta:** ChatGPT (Codex)
+- **Prompt (literal, copiado tal cual):** Listo, ya ha terminado. Comprueba los resultados y continúa tú de forma autónoma hasta el final de la práctica. Avísame únicamente cuando tenga que intervenir yo.
+- **Código recibido:** Auxiliares privados `cierre-e008/revision_sesion1.py` y `test_revision_sesion1.py`.
+- **Dónde lo usé:** B y C, ejecución asistida de las solicitudes en Swagger, comprobación de Mailpit, captura de E3–E5 desde el panel y preparación de la carga en GitHub.
+- **Propósito:** Comprobar el resultado de las reservas ficticias y los rechazos, contrastar las mediciones de partida y verificar el lote antes de proponer los cambios.
+- **Qué hace (explicación de ChatGPT, D7):** El validador coteja el identificador de alumno y repositorio de las tres cabeceras, las salidas y la existencia de cada archivo indicado por el índice.
+- **Evidencia de ejecución:** [E3](evidencias/lab2/E3_20261228T164538Z.txt) · [E4](evidencias/lab2/E4_20261228T164540Z.txt) · [E5](evidencias/lab2/E5_20261228T164541Z.txt). Cinco pruebas locales del validador superadas.
+
+## Entrada 19
+
+- **Herramienta:** ChatGPT (Codex)
+- **Prompt:** Actúa como revisor senior de código Python. Revisa este archivo como si fuera un Pull Request. Para cada problema indica: línea, principio o regla que incumple, gravedad (alta, media, baja) y una propuesta concreta de cambio. Incluye diseño (SOLID), seguridad, pruebas y estilo.
+- **Código o documento recibido:** `docs/evidencias/lab2/E8_revision-ia.md`.
+- **Dónde se usó:** Apartado F.2.
+- **Propósito:** Conservar el resultado sin editar de la revisión por IA.
+- **Qué hace (explicación de ChatGPT, D7):** Enumera hallazgos, severidad y propuestas de diseño sobre la revisión original del código.
+- **Evidencia:** [E8](evidencias/lab2/E8_revision-ia.md) y [PR #17](https://github.com/kneggon/reservasalud/pull/17).
+
+## Entrada 20
+
+- **Herramienta:** ChatGPT (Codex)
+- **Prompt:** Estamos tardando demasiado, quiero ya tenerla hecha. No me pidas que confirme commits. Ya me arriesgo a la penalización de puntos pero acabemosla
+- **Código o documento recibido:** `src/citas_api`, `tests/unit`, `tests/caracterizacion/test_parametros_historial.py`, `pyproject.toml`, configuración de CI, dependencias, índice y bitácora técnica.
+- **Dónde se usó:** Partes B, C, E, G, H, I y preparación de J.
+- **Propósito:** Integrar el trabajo técnico y obtener registros reproducibles.
+- **Qué hace (explicación de ChatGPT, D7):** La herramienta ejecutó directamente commits y fusiones (D2). Separó persistencia, reloj y avisos, creó pruebas con dobles, configuró contratos y controles, y registró las ejecuciones en las ramas originales.
+- **Evidencia:** [Mediciones](https://github.com/kneggon/reservasalud/actions/runs/52370320994), [controles](https://github.com/kneggon/reservasalud/actions/runs/52371861311) y [PR #19](https://github.com/kneggon/reservasalud/pull/19).
+
+## Entrada 21
+
+- **Herramienta:** ChatGPT (Codex)
+- **Prompt:** Listo ya lo he generado
+- **Código o documento recibido:** Configuración de análisis del proyecto en SonarQube Cloud, sin publicar la credencial.
+- **Dónde se usó:** Parte I, G2.
+- **Propósito:** Comprobar el resultado después de la configuración del secreto por el titular.
+- **Qué hace (explicación de ChatGPT, D7):** La herramienta comprobó la existencia del secreto, detectó que se solapaban dos métodos de análisis y pasó el proyecto al análisis de GitHub Actions con cobertura.
+- **Evidencia:** [E13b](evidencias/lab2/E13b_20261228T195406Z.txt).
+
+## Entrada 22
+
+- **Herramienta:** ChatGPT (Codex)
+- **Prompt:** Haz todo ya con la penalización. No quiero intervenir mas.
+
+  Es una orden. Acaba la práctica y damela lista para entregar
+- **Código o documento recibido:** `docs/quality/PLAN-ACS.md`, `docs/adr/0001…0003`, `docs/revision-estructural.md`, `docs/lab2-bitacora.md`, este registro y las verificaciones técnicas de cierre.
+- **Dónde se usó:** Partes C a J.
+- **Propósito:** Reunir los artefactos disponibles, hacer explícitas las limitaciones y preparar la entrega.
+- **Qué hace (explicación de ChatGPT, D7):** ChatGPT redactó el plan, las tres ADR, la revisión, las interpretaciones de la bitácora y las explicaciones adicionales del registro. Son textos de IA sujetos a D7. Las pruebas sobre el contrato de parámetros usan una conexión simulada. La intervención directa en Git corresponde a D2.
+- **Evidencia:** [PR #20](https://github.com/kneggon/reservasalud/pull/20), [PR #21](https://github.com/kneggon/reservasalud/pull/21) y [variante de E7](https://github.com/kneggon/reservasalud/actions/runs/52382009344).

@@ -1,0 +1,25 @@
+== EVIDENCIA E7a · alumno=E008 · repo=kneggon/reservasalud · rama=docs/trazabilidad-lab2 · commit=74e0aac · hora=2026-12-28T20:45:27Z
+== QUÉ DEMUESTRA: Variante de contrato sin ataque ni BD real. Prueba de 4c05a25 antes del cambio
+== ORDEN: pytest -v --tb=short tests/caracterizacion/test_parametros_historial.py
+
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.12.16/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/reservasalud/reservasalud
+configfile: pyproject.toml
+plugins: anyio-4.16.0, cov-7.1.0, platformdirs-4.16.0
+collecting ... collected 1 item
+
+tests/caracterizacion/test_parametros_historial.py::test_historial_envia_el_telefono_como_parametro FAILED [100%]
+
+=================================== FAILURES ===================================
+_______________ test_historial_envia_el_telefono_como_parametro ________________
+tests/caracterizacion/test_parametros_historial.py:36: in test_historial_envia_el_telefono_como_parametro
+    sentencia, parametros = conexion.execute.call_args.args
+    ^^^^^^^^^^^^^^^^^^^^^
+E   ValueError: not enough values to unpack (expected 2, got 1)
+=========================== short test summary info ============================
+FAILED tests/caracterizacion/test_parametros_historial.py::test_historial_envia_el_telefono_como_parametro - ValueError: not enough values to unpack (expected 2, got 1)
+============================== 1 failed in 0.28s ===============================
+
+== CÓDIGO DE SALIDA: 1
