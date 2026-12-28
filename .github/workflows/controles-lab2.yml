@@ -1,0 +1,215 @@
+name: Comprobaciones temporales de G0 y G1
+
+on:
+  push:
+    branches: [ci/comprobacion-lab2]
+
+permissions:
+  contents: read
+
+jobs:
+  g0:
+    if: github.repository == 'kneggon/reservasalud' && !github.event.deleted
+    name: G0 local en una copia efímera
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ci/gates-g0-g2
+          fetch-depth: 0
+          persist-credentials: false
+      - &origen
+        name: Comprobar la rama y el script original del laboratorio
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = ci/gates-g0-g2
+          test "$(git rev-parse HEAD)" = "$(git rev-parse refs/remotes/origin/ci/gates-g0-g2)"
+          test "$(git rev-parse HEAD)" = "$(git rev-parse 'e36f596^{commit}')"
+          echo 'c8f3db6ffa2c8804d5c5d2380e0a82826c2965239e8dbf23c20184442c8d080a  scripts/evidencia.sh' | sha256sum --check
+          test -f docs/evidencias/estudiante.env
+          test "$(grep -vE '^(#|$)' docs/evidencias/estudiante.env)" = "$(printf 'ESTUDIANTE=E008\nLAB=2')"
+          mkdir "$RUNNER_TEMP/capturas"
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.12"
+      - name: Instalar las dependencias y ejecutar G0 en todo el proyecto
+        shell: bash
+        env:
+          PRE_COMMIT_COLOR: never
+        run: |
+          set -euo pipefail
+          test "$(awk '/^    rev:/ {print $2}' .pre-commit-config.yaml)" = "$(printf '%s\n' \
+            3e8a8703264a2f4a69428a0aa4dcb512790b2c8c \
+            9026c9127e153371d7a78dfcb0c45ae2046a3d10 \
+            83d9cd684c87d95d656c1458ef04895a7f1cbd8e)"
+          python -m pip install -r requirements.txt -r requirements-dev.txt
+          python -m pip install --no-deps -e .
+          git config --local user.name "Prueba local de controles"
+          git config --local user.email "prueba@example.invalid"
+          pre-commit install --install-hooks
+          test -x .git/hooks/pre-commit
+          pre-commit run --all-files
+          git diff --exit-code --quiet
+          git diff --cached --exit-code --quiet
+      - name: E12a y E12b con los hooks reales
+        shell: python
+        env:
+          NO_COLOR: "1"
+          PRE_COMMIT_COLOR: never
+        run: |
+          import ast
+          import os
+          import re
+          import secrets
+          import shutil
+          import string
+          import subprocess
+          from pathlib import Path
+
+          def git(*args):
+              return subprocess.check_output(["git", *args], text=True).strip()
+
+          base = git("rev-parse", "HEAD")
+          corto = git("rev-parse", "--short", "HEAD")
+          carpeta = Path("docs/evidencias/lab2")
+          destino = Path(os.environ["RUNNER_TEMP"]) / "capturas"
+          marcador = Path("src/citas_api/token_prueba.py")
+          modelo = Path("src/citas_api/dominio/modelos.py")
+          indice = carpeta / "INDICE.md"
+          assert not marcador.exists() and not marcador.is_symlink()
+          assert not git("status", "--porcelain", "--untracked-files=no")
+          assert not any(carpeta.glob("E12[ab]_*.txt"))
+          assert "import-linter" in Path(".pre-commit-config.yaml").read_text()
+
+          def comprobar(codigo, titulo, argumentos, hook, resultado):
+              # evidencia.sh muestra las últimas líneas. Nunca se reenvían al registro de Actions.
+              subprocess.run(["bash", "scripts/evidencia.sh", codigo, titulo, "git", "commit", *argumentos],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
+              if git("rev-parse", "HEAD") != base:
+                  raise RuntimeError("G0 no ha impedido el commit local")
+              archivo, = carpeta.glob(codigo + "_*.txt")
+              texto = archivo.read_text(encoding="utf-8")
+              if re.search(r"ghp_[A-Za-z0-9]+", texto) or secreto in texto or secreto[4:] in texto:
+                  raise RuntimeError("El registro no está redactado. No se exporta.")
+              prefijo = (f"== EVIDENCIA {codigo} · alumno=E008 · repo=kneggon/reservasalud "
+                         f"· rama=ci/gates-g0-g2 · commit={corto} · hora=")
+              assert texto.startswith(prefijo)
+              assert texto.splitlines()[-1] == "== CÓDIGO DE SALIDA: 1"
+              limpio = re.sub(r"\x1b\[[0-9;]*m", "", texto)
+              assert f"hook id: {hook}" in limpio, "No falló el hook esperado"
+              assert re.search(resultado, limpio, re.I), "El fallo no acredita el motivo previsto"
+              print(codigo, hook, "bloqueó el intento y HEAD sigue en", corto)
+              return archivo
+
+          alfabeto = string.ascii_letters + string.digits
+          secreto = "ghp_" + "".join(secrets.choice(alfabeto) for _ in range(36))
+          try:
+              with marcador.open("x", encoding="utf-8") as f:
+                  f.write(f'SMS_API_TOKEN = "{secreto}"\n')
+              git("add", "--", str(marcador))
+              a = comprobar("E12a", "G0: Gitleaks bloquea un secreto",
+                            ["-m", "test: prueba de fuego de G0"], "gitleaks", r"leaks found:\s*1\b")
+          finally:
+              git("restore", "--staged", "--", str(marcador))
+              marcador.unlink(missing_ok=True)
+              git("restore", "--", str(indice))
+
+          original = modelo.read_text(encoding="utf-8")
+          modulo = ast.parse(original)
+          assert ast.get_docstring(modulo)
+          lineas = original.splitlines(keepends=True)
+          lineas.insert(modulo.body[0].end_lineno, "from sqlalchemy import text\n")
+          try:
+              modelo.write_text("".join(lineas), encoding="utf-8")
+              b = comprobar("E12b", "G0: import-linter bloquea un import prohibido",
+                            ["-am", "test: import prohibido"], "import-linter", r"1 kept, 2 broken")
+              assert "sqlalchemy" in b.read_text(encoding="utf-8")
+          finally:
+              git("restore", "--staged", "--worktree", "--", str(modelo), str(indice))
+          assert git("rev-parse", "HEAD") == base and not marcador.exists()
+          assert not git("status", "--porcelain", "--untracked-files=no")
+          for archivo in (a, b):
+              with archivo.open("rb") as origen, (destino / archivo.name).open("xb") as copia:
+                  shutil.copyfileobj(origen, copia)
+      - &publicar
+        name: Guardar exclusivamente los registros comprobados
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: lab2-${{ github.job }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/capturas/*.txt
+          if-no-files-found: error
+          overwrite: false
+          retention-days: 90
+
+  sca:
+    if: github.repository == 'kneggon/reservasalud' && !github.event.deleted
+    name: E13a de la ejecución original del PR 16
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      checks: read
+      pull-requests: read
+      statuses: read
+    steps:
+      - *checkout
+      - *origen
+      - name: Verificar la ejecución y consultar los checks sin modificarlos
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: kneggon/reservasalud
+          NO_COLOR: "1"
+        run: |
+          import json
+          import os
+          import re
+          import shutil
+          import subprocess
+          from pathlib import Path
+
+          def consultar(ruta):
+              return json.loads(subprocess.check_output(["gh", "api", "repos/kneggon/reservasalud/" + ruta]))
+
+          def validar_pr():
+              pr = consultar("pulls/16")
+              assert pr["number"] == 16 and pr["state"] == "open" and pr["base"]["ref"] == "main"
+              assert pr["head"]["repo"]["full_name"] == "kneggon/reservasalud"
+              assert pr["head"]["ref"] == "ci/gates-g0-g2" and pr["head"]["sha"] == sha
+
+          sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          corto = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], text=True).strip()
+          validar_pr()
+          ejecucion = consultar("actions/runs/52370727259")
+          assert ejecucion["id"] == 52370727259 and ejecucion["head_sha"] == sha
+          assert ejecucion["event"] == "pull_request" and ejecucion["head_branch"] == "ci/gates-g0-g2"
+          assert ejecucion["path"] == ".github/workflows/calidad.yml"
+          assert ejecucion["status"] == "completed" and ejecucion["conclusion"] == "failure"
+          assert any(p["number"] == 16 for p in ejecucion["pull_requests"])
+          jobs = consultar("actions/runs/52370727259/jobs")["jobs"]
+          assert any(j["name"] == "G1 · SCA (Trivy)" and j["conclusion"] == "failure" for j in jobs)
+          carpeta = Path("docs/evidencias/lab2")
+          assert not any(carpeta.glob("E13a_*.txt"))
+          subprocess.run(["bash", "scripts/evidencia.sh", "E13a",
+                          "G1 en rojo: Trivy bloquea la CVE de python-multipart",
+                          "bash", "-c", "gh run view 52370727259 --log-failed | grep -E 'CVE-|Total:'; gh pr checks 16"],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
+          validar_pr()
+          archivo, = carpeta.glob("E13a_*.txt")
+          texto = archivo.read_text(encoding="utf-8")
+          assert os.environ["GH_TOKEN"] not in texto
+          prefijo = (f"== EVIDENCIA E13a · alumno=E008 · repo=kneggon/reservasalud "
+                     f"· rama=ci/gates-g0-g2 · commit={corto} · hora=")
+          assert texto.startswith(prefijo)
+          assert re.fullmatch(r"== CÓDIGO DE SALIDA: [1-9][0-9]*", texto.splitlines()[-1])
+          assert re.search(r"CVE-[0-9]{4}-[0-9]+", texto) and "Total:" in texto
+          assert re.search(r"G1 · SCA \(Trivy\)\s+fail\b.*?/actions/runs/52370727259/", texto)
+          print("PR 16, ejecución 52370727259 y fallo SCA comprobados.", texto.splitlines()[-1])
+          destino = Path(os.environ["RUNNER_TEMP"]) / "capturas" / archivo.name
+          with archivo.open("rb") as origen, destino.open("xb") as copia:
+              shutil.copyfileobj(origen, copia)
+      - *publicar
