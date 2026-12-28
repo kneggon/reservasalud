@@ -1,0 +1,11 @@
+== EVIDENCIA E14a · alumno=E008 · repo=kneggon/reservasalud · rama=test/control-semgrep · commit=dd2fe03 · hora=2026-12-28T19:49:05Z
+== QUÉ DEMUESTRA: G1: Semgrep bloquea una expresión fija construida con una cadena interpolada
+== ORDEN: bash -c gh run view 52372088738 --log-failed | grep sql-construida-con-cadenas; gh pr checks 18
+
+G1 · SAST (Semgrep)	Analizar con las reglas de Python y las propias del proyecto	2026-12-28T19:48:04.1661247Z    ❯❯❱ semgrep.sql-construida-con-cadenas
+G1 · SAST (Semgrep)	fail	27s	https://github.com/kneggon/reservasalud/actions/runs/52372088738/job/161990632913	
+G2 · SonarQube Cloud (Sonar way)	fail	18s	https://github.com/kneggon/reservasalud/actions/runs/52372088738/job/161991064426	
+G1 · Build, estilo, arquitectura y pruebas	pass	41s	https://github.com/kneggon/reservasalud/actions/runs/52372088738/job/161990632871	
+G1 · SCA (Trivy)	pass	29s	https://github.com/kneggon/reservasalud/actions/runs/52372088738/job/161990632295	
+
+== CÓDIGO DE SALIDA: 1
