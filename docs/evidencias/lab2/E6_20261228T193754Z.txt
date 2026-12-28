@@ -1,0 +1,49 @@
+== EVIDENCIA E6 · alumno=E008 · repo=kneggon/reservasalud · rama=fix/inyeccion-historial · commit=4c05a25 · hora=2026-12-28T19:37:54Z
+== QUÉ DEMUESTRA: Suite de caracterización completa en verde
+== ORDEN: pytest -m caracterizacion -v
+
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.12.16/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/reservasalud/reservasalud
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0, platformdirs-4.16.0, cov-7.1.0
+collecting ... collected 32 items
+
+tests/caracterizacion/test_cancelar_historial.py::test_cancelar_con_antelacion_devuelve_204_y_avisa PASSED [  3%]
+tests/caracterizacion/test_cancelar_historial.py::test_cancelar_dos_veces_no_duplica_el_aviso PASSED [  6%]
+tests/caracterizacion/test_cancelar_historial.py::test_cancelar_una_cita_inexistente_devuelve_404 PASSED [  9%]
+tests/caracterizacion/test_cancelar_historial.py::test_cancelar_libera_el_hueco_del_profesional PASSED [ 12%]
+tests/caracterizacion/test_cancelar_historial.py::test_historial_por_fecha_con_estado_y_sin_citas_de_otros_pacientes PASSED [ 15%]
+tests/caracterizacion/test_cancelar_historial.py::test_historial_de_paciente_sin_citas PASSED [ 18%]
+tests/caracterizacion/test_cancelar_historial.py::test_especialidades_y_duraciones PASSED [ 21%]
+tests/caracterizacion/test_ejemplo_reservar.py::test_reservar_dermatologia_asigna_primer_profesional_y_envia_sms PASSED [ 25%]
+tests/caracterizacion/test_horario.py::test_horario_de_consulta[07:45] PASSED [ 28%]
+tests/caracterizacion/test_horario.py::test_horario_de_consulta[08:00] PASSED [ 31%]
+tests/caracterizacion/test_horario.py::test_horario_de_consulta[08:15] PASSED [ 34%]
+tests/caracterizacion/test_horario.py::test_horario_de_consulta[12:00] PASSED [ 37%]
+tests/caracterizacion/test_horario.py::test_horario_de_consulta[12:01] PASSED [ 40%]
+tests/caracterizacion/test_horario.py::test_horario_de_consulta[19:15] PASSED [ 43%]
+tests/caracterizacion/test_horario.py::test_horario_de_consulta[19:30] PASSED [ 46%]
+tests/caracterizacion/test_horario.py::test_horario_de_consulta[19:45] PASSED [ 50%]
+tests/caracterizacion/test_horario.py::test_no_hay_consulta_en_fin_de_semana[sabado] PASSED [ 53%]
+tests/caracterizacion/test_horario.py::test_no_hay_consulta_en_fin_de_semana[domingo] PASSED [ 56%]
+tests/caracterizacion/test_horario.py::test_cardiologia_de_las_1930_termina_a_las_2015 PASSED [ 59%]
+tests/caracterizacion/test_parametros_historial.py::test_historial_envia_el_telefono_como_parametro PASSED [ 62%]
+tests/caracterizacion/test_reservar.py::test_cardiologia_dura_45_minutos PASSED [ 65%]
+tests/caracterizacion/test_reservar.py::test_mismo_inicio_asigna_los_dos_dermatologos_en_orden PASSED [ 68%]
+tests/caracterizacion/test_reservar.py::test_tercera_reserva_de_dermatologia_sin_hueco_no_envia_sms PASSED [ 71%]
+tests/caracterizacion/test_reservar.py::test_telefono_con_espacios_se_normaliza_en_sms_e_historial PASSED [ 75%]
+tests/caracterizacion/test_reservar.py::test_texto_del_sms_de_confirmacion PASSED [ 78%]
+tests/caracterizacion/test_reservar.py::test_datos_no_validos_devuelven_422_sin_sms[especialidad] PASSED [ 81%]
+tests/caracterizacion/test_reservar.py::test_datos_no_validos_devuelven_422_sin_sms[paciente-vacio] PASSED [ 84%]
+tests/caracterizacion/test_reservar.py::test_datos_no_validos_devuelven_422_sin_sms[telefono-corto] PASSED [ 87%]
+tests/caracterizacion/test_reservar.py::test_datos_no_validos_devuelven_422_sin_sms[guiones] PASSED [ 90%]
+tests/caracterizacion/test_reservar.py::test_datos_no_validos_devuelven_422_sin_sms[formato] PASSED [ 93%]
+tests/caracterizacion/test_reservar.py::test_datos_no_validos_devuelven_422_sin_sms[pasado] PASSED [ 96%]
+tests/caracterizacion/test_reservar.py::test_cardiologia_admite_dos_citas_solapadas_con_la_misma_profesional PASSED [100%]
+
+============================== 32 passed in 2.27s ==============================
+
+== CÓDIGO DE SALIDA: 0
