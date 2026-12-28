@@ -1,0 +1,21 @@
+== EVIDENCIA E5 · alumno=E008 · repo=kneggon/reservasalud · rama=docs/bitacora-sesion-1 · commit=78191d1 · hora=2026-12-28T16:45:41Z
+== QUÉ DEMUESTRA: Hotspots y bus factor del historial; V(G) con Ruff
+== ORDEN: bash -c git log --format= --name-only | grep -v '^$' | sort | uniq -c | sort -rn | head -8; git shortlog -sn HEAD -- src/citas_api/servicio_citas.py; ruff check src --select C901 --config 'lint.mccabe.max-complexity=1' --output-format concise
+
+     10 src/citas_api/servicio_citas.py
+      3 src/citas_api/main.py
+      2 requirements.txt
+      2 requirements.in
+      1 tests/caracterizacion/test_ejemplo_reservar.py
+      1 tests/caracterizacion/conftest.py
+      1 tests/caracterizacion/__init__.py
+      1 tests/__init__.py
+     8	Marta Ruiz
+     2	Óscar Lema
+src/citas_api/servicio_citas.py:40:9: C901 `crear_tablas` is too complex (3 > 1)
+src/citas_api/servicio_citas.py:67:9: C901 `reservar` is too complex (13 > 1)
+src/citas_api/servicio_citas.py:143:9: C901 `cancelar` is too complex (5 > 1)
+src/citas_api/servicio_citas.py:176:9: C901 `historial` is too complex (2 > 1)
+Found 4 errors.
+
+== CÓDIGO DE SALIDA: 1

@@ -1,0 +1,10 @@
+== EVIDENCIA E3 · alumno=E008 · repo=kneggon/reservasalud · rama=docs/bitacora-sesion-1 · commit=78191d1 · hora=2026-12-28T16:45:39Z
+== QUÉ DEMUESTRA: Reserva creada, historial y SMS en Mailpit
+== ORDEN: python3 /tmp/lab2-e008-o5dsh2ic/Reserva_B_E008.py --reservar
+
+Solicitud ficticia {"paciente": "Paciente Prueba Tres", "telefono": "600 111 444", "especialidad": "cardiologia", "inicio": "2027-01-05T11:00:00"}
+POST /citas · HTTP 201 {"id": 3, "profesional": "Dra. Lucía Ferrer", "especialidad": "cardiologia", "inicio": "2027-01-05T11:00:00", "fin": "2027-01-05T11:45:00"}
+GET /pacientes/600111444/citas · HTTP 200 [{"id": 3, "profesional": "Dra. Lucía Ferrer", "especialidad": "cardiologia", "inicio": "2027-01-05T11:00:00", "fin": "2027-01-05T11:45:00", "estado": "activa"}]
+Mailpit · un aviso confirmado {"Address": "600111444@sms.reservasalud.test", "Subject": "Cita confirmada", "Snippet": "ReservaSalud: cita de cardiologia el 05/01/2027 a las 11:00 con Dra. Lucía Ferrer. Ref. 3", "Text": "ReservaSalud: cita de cardiologia el 05/01/2027 a las 11:00 con Dra. Lucía Ferrer. Ref. 3"}
+
+== CÓDIGO DE SALIDA: 0

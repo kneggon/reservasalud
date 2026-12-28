@@ -1,0 +1,6 @@
+== EVIDENCIA E4 · alumno=E008 · repo=kneggon/reservasalud · rama=docs/bitacora-sesion-1 · commit=78191d1 · hora=2026-12-28T16:45:40Z
+== QUÉ DEMUESTRA: Línea base de SonarQube Cloud en main
+== ORDEN: curl -q --fail --silent --show-error --max-time 20 https://sonarcloud.io/api/measures/component?component=kneggon_reservasalud&metricKeys=ncloc,sqale_index,sqale_debt_ratio,sqale_rating,vulnerabilities,security_hotspots,duplicated_lines_density
+
+{"component":{"id":"AaKbdSc59Ao4F0tsdGcz","key":"kneggon_reservasalud","name":"reservasalud","qualifier":"TRK","measures":[{"metric":"duplicated_lines_density","value":"0.0","bestValue":true},{"metric":"ncloc","value":"431"},{"metric":"vulnerabilities","value":"7","bestValue":false},{"metric":"sqale_debt_ratio","value":"0.3","bestValue":false},{"metric":"security_hotspots","value":"0","bestValue":true},{"metric":"sqale_index","value":"36","bestValue":false},{"metric":"sqale_rating","value":"1.0","bestValue":true}]}}
+== CÓDIGO DE SALIDA: 0
