@@ -61,11 +61,8 @@ def dependencias_de_produccion() -> Dependencias:
     from citas_api.adaptadores.reloj_sistema import RelojSistema
     from citas_api.adaptadores.repositorio_sql import RepositorioCitasSQL
 
-    # Los puertos por defecto son los del equipo. Dentro de Docker los define Compose.
-    url = os.environ.get(
-        "DATABASE_URL",
-        "postgresql+psycopg://reservasalud:reservasalud@localhost:15432/reservasalud",
-    )
+    # Compose y la configuración de pruebas proporcionan la URL completa.
+    url = os.environ["DATABASE_URL"]
     repo = RepositorioCitasSQL(create_engine(url))
     repo.crear_esquema()
     notificador = NotificadorSMTP(
