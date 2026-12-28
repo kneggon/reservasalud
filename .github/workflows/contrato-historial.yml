@@ -1,0 +1,75 @@
+name: Contrato de parámetros del historial
+on:
+  push:
+    branches: [ci/contrato-historial]
+
+permissions:
+  contents: read
+
+jobs:
+  parametros:
+    if: github.repository == 'kneggon/reservasalud' && !github.event.deleted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {registro: E7a, rama: docs/trazabilidad-lab2, revision: 74e0aac}
+          - {registro: E7b, rama: fix/inyeccion-historial, revision: 4c05a25}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ matrix.rama }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.12"
+      - name: Comprobar la revisión y usar la misma prueba unitaria de parámetros en los dos estados
+        env:
+          RAMA: ${{ matrix.rama }}
+          REV: ${{ matrix.revision }}
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = "$RAMA"
+          test "$(git rev-parse HEAD)" = "$(git rev-parse "$REV^{commit}")"
+          echo 'c8f3db6ffa2c8804d5c5d2380e0a82826c2965239e8dbf23c20184442c8d080a  scripts/evidencia.sh' | sha256sum --check
+          archivo=tests/caracterizacion/test_parametros_historial.py
+          if [[ "$REV" == "74e0aac" ]]; then
+            test ! -e "$archivo"
+            git show "4c05a25:$archivo" > "$archivo"
+          fi
+          echo "412d3b270ff2da27041029f7b44c4f8cfd899ee5bf6ddd5e302d224a261028bc  $archivo" | sha256sum --check
+          python -m pip install -r requirements.txt -r requirements-dev.txt
+      - name: Ejecutar solo el contrato unitario con una conexión simulada y datos normales
+        env:
+          REGISTRO: ${{ matrix.registro }}
+          NO_COLOR: "1"
+        shell: python
+        run: |
+          import os
+          import subprocess
+          import shutil
+          from pathlib import Path
+          codigo = os.environ["REGISTRO"]
+          antes = codigo == "E7a"
+          titulo = "Variante de contrato sin ataque ni BD real. Prueba de 4c05a25 " + ("antes del cambio" if antes else "tras el cambio")
+          subprocess.run(["bash", "scripts/evidencia.sh", codigo, titulo, "pytest", "-v", "--tb=short",
+                          "tests/caracterizacion/test_parametros_historial.py"], check=True)
+          archivo, = Path("docs/evidencias/lab2").glob(codigo + "_*.txt")
+          texto = archivo.read_text(encoding="utf-8")
+          assert "alumno=E008 · repo=kneggon/reservasalud" in texto
+          assert "test_historial_envia_el_telefono_como_parametro" in texto
+          assert texto.splitlines()[-1] == "== CÓDIGO DE SALIDA: " + ("1" if antes else "0")
+          if antes:
+              assert "1 failed" in texto and "not enough values to unpack" in texto
+          else:
+              assert "1 passed" in texto
+          shutil.copyfile(archivo, Path(os.environ["RUNNER_TEMP"])/archivo.name)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: lab2-${{ matrix.registro }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/${{ matrix.registro }}_*.txt
+          if-no-files-found: error
+          retention-days: 90
